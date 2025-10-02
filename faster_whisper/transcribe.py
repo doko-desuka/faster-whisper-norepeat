@@ -1124,6 +1124,7 @@ class WhisperModel:
         clip_idx = 0
         seek = seek_clips[clip_idx][0]
         all_tokens = []
+        last_decoded_text = None
         prompt_reset_since = 0
 
         if options.initial_prompt is not None:
@@ -1334,7 +1335,11 @@ class WhisperModel:
                 if segment["start"] == segment["end"] or not text.strip():
                     continue
 
-                all_tokens.extend(tokens)
+                # Don't accumulate tokens if they form the same text as the previous segment.
+                stripped_text = text.strip()
+                if last_decoded_text != stripped_text:
+                    all_tokens.extend(tokens)
+                    last_decoded_text = stripped_text
                 idx += 1
 
                 yield Segment(
